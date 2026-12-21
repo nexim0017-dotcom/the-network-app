@@ -32,25 +32,28 @@ jobs:
           node -e '
             const fs = require("fs");
             const cfg = JSON.parse(fs.readFileSync("capacitor.config.json"));
-            cfg.backgroundColor = "#0f172a";
+            cfg.backgroundColor = "#07101f";
+            cfg.plugins = { SplashScreen: { launchShowDuration: 800, backgroundColor: "#07101f", androidScaleType: "CENTER_INSIDE", showSpinner: false } };
             fs.writeFileSync("capacitor.config.json", JSON.stringify(cfg, null, 2));
           '
           npx cap add android
-          sed -i 's/#FFFFFF/#0f172a/gI' android/app/src/main/res/values/styles.xml || true
-          sed -i 's/Theme.SplashScreen/Theme.AppCompat.NoActionBar/g' android/app/src/main/res/values/styles.xml || true
+          sed -i 's/#FFFFFF/#07101f/gI' android/app/src/main/res/values/styles.xml || true
+          sed -i 's/#000000/#07101f/gI' android/app/src/main/res/values/styles.xml || true
+          sed -i 's/#0f172a/#07101f/gI' android/app/src/main/res/values/styles.xml || true
 
-      - name: Set Perfect App Icon and Dark Splash Screen
+      - name: Set Home Icon and Large Centered Splash Logo
         run: |
           pip install pillow
           python3 -c '
           from PIL import Image
           import os
           orig = Image.open("icon.png").convert("RGBA")
+          bg_color = orig.getpixel((5, 5))
           sizes = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
           for folder, size in sizes.items():
               path = f"android/app/src/main/res/mipmap-{folder}"
               os.makedirs(path, exist_ok=True)
-              bg = Image.new("RGBA", (size, size), (15, 23, 42, 255))
+              bg = Image.new("RGBA", (size, size), bg_color)
               inner = int(size * 0.65)
               resized = orig.resize((inner, inner), Image.LANCZOS)
               offset = (size - inner) // 2
@@ -62,12 +65,9 @@ jobs:
               for file in files:
                   if file == "splash.png":
                       full_path = os.path.join(root, file)
-                      with Image.open(full_path) as sp:
-                          w, h = sp.size
-                      new_sp = Image.new("RGBA", (w, h), (15, 23, 42, 255))
-                      logo_size = int(min(w, h) * 0.25)
-                      resized_logo = orig.resize((logo_size, logo_size), Image.LANCZOS)
-                      new_sp.paste(resized_logo, ((w - logo_size) // 2, (h - logo_size) // 2), resized_logo)
+                      new_sp = Image.new("RGBA", (1080, 1080), bg_color)
+                      resized_logo = orig.resize((460, 460), Image.LANCZOS)
+                      new_sp.paste(resized_logo, (310, 310), resized_logo)
                       new_sp.save(full_path)
           '
 
