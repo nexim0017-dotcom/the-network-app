@@ -31,21 +31,36 @@ jobs:
           npx cap init "The Network" "com.thenetwork.earning" --web-dir www
           npx cap add android
 
-      - name: Set App Icon from icon.png
+      - name: Set Perfect App Icon and Dark Splash Screen
         run: |
           pip install pillow
           python3 -c '
           from PIL import Image
           import os
-          img = Image.open("icon.png").convert("RGBA")
+          orig = Image.open("icon.png").convert("RGBA")
           sizes = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
           for folder, size in sizes.items():
               path = f"android/app/src/main/res/mipmap-{folder}"
               os.makedirs(path, exist_ok=True)
-              resized = img.resize((size, size), Image.LANCZOS)
-              resized.save(f"{path}/ic_launcher.png")
-              resized.save(f"{path}/ic_launcher_round.png")
-              resized.save(f"{path}/ic_launcher_foreground.png")
+              bg = Image.new("RGBA", (size, size), (15, 23, 42, 255))
+              inner = int(size * 0.65)
+              resized = orig.resize((inner, inner), Image.LANCZOS)
+              offset = (size - inner) // 2
+              bg.paste(resized, (offset, offset), resized)
+              bg.save(f"{path}/ic_launcher.png")
+              bg.save(f"{path}/ic_launcher_round.png")
+              bg.save(f"{path}/ic_launcher_foreground.png")
+          for root, dirs, files in os.walk("android/app/src/main/res"):
+              for file in files:
+                  if file == "splash.png":
+                      full_path = os.path.join(root, file)
+                      with Image.open(full_path) as sp:
+                          w, h = sp.size
+                      new_sp = Image.new("RGBA", (w, h), (15, 23, 42, 255))
+                      logo_size = int(min(w, h) * 0.30)
+                      resized_logo = orig.resize((logo_size, logo_size), Image.LANCZOS)
+                      new_sp.paste(resized_logo, ((w - logo_size) // 2, (h - logo_size) // 2), resized_logo)
+                      new_sp.save(full_path)
           '
 
       - name: Build Debug APK
