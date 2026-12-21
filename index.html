@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>The Network</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: #07101f; color: #f8fafc; padding-bottom: 80px; user-select: none; }
+    .header { text-align: center; padding: 18px 15px 12px; background: #0b162c; border-bottom: 1px solid #1e293b; }
+    .header h1 { font-size: 22px; color: #38bdf8; letter-spacing: 1px; font-weight: 800; }
+    .header p { font-size: 12px; color: #94a3b8; margin-top: 3px; }
+    .container { padding: 15px; max-width: 480px; margin: 0 auto; }
+    .balance-card { background: linear-gradient(135deg, #0284c7, #1d4ed8); border-radius: 16px; padding: 20px; text-align: center; box-shadow: 0 8px 20px rgba(2, 132, 199, 0.3); margin-bottom: 16px; }
+    .balance-card .label { font-size: 13px; color: #e0f2fe; }
+    .balance-card .amount { font-size: 36px; font-weight: 800; margin: 6px 0; color: #ffffff; }
+    .balance-card .usd-badge { display: inline-block; background: rgba(15, 23, 42, 0.45); padding: 5px 14px; border-radius: 20px; font-size: 13px; color: #bae6fd; font-weight: 600; }
+    .balance-card .rate-info { font-size: 11px; color: #dbeafe; margin-top: 8px; }
+    .card { background: #111c33; border: 1px solid #1e293b; border-radius: 14px; padding: 16px; margin-bottom: 15px; }
+    .card h2 { font-size: 16px; color: #f1f5f9; margin-bottom: 4px; }
+    .card .sub { font-size: 12px; color: #94a3b8; margin-bottom: 12px; }
+    .progress-wrap { background: #1e293b; height: 10px; border-radius: 10px; overflow: hidden; margin-bottom: 8px; }
+    .progress-bar { background: #22c55e; height: 100%; width: 0%; transition: width 0.3s; }
+    .task-stats { display: flex; justify-content: space-between; font-size: 13px; color: #cbd5e1; margin-bottom: 14px; }
+    .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+    .btn-primary { background: #0ea5e9; color: #ffffff; }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-green { background: #22c55e; color: #ffffff; }
+    .user-id-box { display: flex; justify-content: space-between; align-items: center; background: #07101f; padding: 10px 12px; border-radius: 8px; border: 1px dashed #334155; font-size: 13px; color: #38bdf8; }
+    .copy-btn { background: #1e293b; color: #fff; border: none; padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0b162c; border-top: 1px solid #1e293b; display: flex; z-index: 50; }
+    .nav-item { flex: 1; text-align: center; padding: 12px 0; font-size: 14px; font-weight: 700; color: #64748b; cursor: pointer; }
+    .nav-item.active { color: #38bdf8; border-top: 3px solid #38bdf8; }
+    .section { display: none; }
+    .section.active { display: block; }
+    label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 6px; margin-top: 12px; }
+    select, input { width: 100%; padding: 12px; background: #07101f; border: 1px solid #334155; border-radius: 8px; color: #fff; font-size: 14px; }
+    
+    /* In-App Ad Modal */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92); z-index: 100; flex-direction: column; padding: 10px; }
+    .modal-header { background: #111c33; padding: 10px 14px; border-radius: 10px 10px 0 0; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
+    .modal-header span { font-size: 13px; color: #fbbf24; font-weight: 700; }
+    .close-ad { background: #ef4444; color: #fff; border: none; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .ad-frame-box { flex: 1; background: #ffffff; width: 100%; position: relative; overflow: hidden; }
+    .ad-frame-box iframe { width: 100%; height: 100%; border: none; }
+    .modal-footer { background: #111c33; padding: 12px; border-radius: 0 0 10px 10px; text-align: center; border-top: 1px solid #334155; }
+    .timer-text { font-size: 18px; font-weight: 800; color: #38bdf8; }
+    #claimBtn { display: none; margin-top: 6px; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>THE NETWORK</h1>
+    <p>Watch Ads & Earn Virtual Coins</p>
+  </div>
+
+  <div class="container">
+    <!-- Balance Card -->
+    <div class="balance-card">
+      <div class="label">মোট ব্যালেন্স (Total Balance)</div>
+      <div class="amount"><span id="coinBalance">0.00</span> <span style="font-size:18px;">Coins</span></div>
+      <div class="usd-badge">সমমূল্য: $<span id="usdBalance">0.00</span> (৳<span id="bdtBalance">0</span>)</div>
+      <div class="rate-info">রেট: ১২০ কয়েন = $১.০০ (১২০ টাকা)</div>
+    </div>
+
+    <!-- Tasks Section -->
+    <div id="tasksSection" class="section active">
+      <div class="card">
+        <h2>আজকের টাস্ক (Daily Ad Tasks)</h2>
+        <div class="sub">প্রতিটি অ্যাড দেখলে পাবেন 0.04 Coin</div>
+        <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
+        <div class="task-stats">
+          <span>সম্পন্ন: <b id="tasksDone">0</b> / 400</span>
+          <span>বাকি: <b id="tasksLeft">400</b> টি</span>
+        </div>
+        <button class="btn btn-primary" onclick="startAdTask()">▶ Watch Ad (+0.04 Coin)</button>
+      </div>
+
+      <div class="card">
+        <h2>অফিসিয়াল হোয়াটসঅ্যাপ গ্রুপ</h2>
+        <div class="sub">সকল নীতিমালা, আপডেট জানতে এবং যেকোনো সমস্যার সমাধান পেতে গ্রুপে যুক্ত হোন:</div>
+        <button class="btn btn-green" onclick="openWhatsApp()">💬 Join WhatsApp Group</button>
+      </div>
+
+      <div class="card">
+        <h2>আপনার ইউজার আইডি (User ID)</h2>
+        <div class="sub">পেমেন্টের সময় এই আইডিটি প্রয়োজন হতে পারে:</div>
+        <div class="user-id-box">
+          <span id="userIdDisplay">NET-000000</span>
+          <button class="copy-btn" onclick="copyUserId()">কপি</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Withdraw Section -->
+    <div id="withdrawSection" class="section">
+      <div class="card">
+        <h2>টাকা উত্তোলন (Withdraw)</h2>
+        <div class="sub">সর্বনিম্ন উইথড্র ১২০ কয়েন ($১.০০ / ১২০ টাকা)<br><span style="color:#fbbf24;">প্রতি মাসের ৫ তারিখ এবং ২০ তারিখ উইথড্র চালু থাকে।</span></div>
+
+        <label>পেমেন্ট মেথড নির্বাচন করুন</label>
+        <select id="payMethod">
+          <option value="bKash">বিকাশ (bKash)</option>
+          <option value="Nagad">নগদ (Nagad)</option>
+          <option value="Rocket">রকেট (Rocket)</option>
+        </select>
+
+        <label>আপনার একাউন্ট নাম্বার</label>
+        <input type="number" id="payNumber" placeholder="01XXXXXXXXX" />
+
+        <label>কয়েনের পরিমাণ (সর্বনিম্ন ১২০)</label>
+        <input type="number" id="withdrawAmount" value="120" />
+
+        <button class="btn btn-green" style="margin-top: 16px;" onclick="submitWithdraw()">উইথড্র রিকোয়েস্ট পাঠান</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-App Ad Modal -->
+  <div id="adModal" class="modal">
+    <div class="modal-header">
+      <span>বিজ্ঞাপন লোড হচ্ছে... ভেতরে ১টি ক্লিক করুন</span>
+      <button class="close-ad" onclick="closeAdModal()">✕ বন্ধ</button>
+    </div>
+    <div class="ad-frame-box">
+      <iframe id="adIframe" src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+    </div>
+    <div class="modal-footer">
+      <div id="timerDisplay" class="timer-text">অপেক্ষা করুন: 10 সেকেন্ড</div>
+      <button id="claimBtn" class="btn btn-green" onclick="claimReward()">✔ কয়েন সংগ্রহ করুন (+0.04)</button>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <div id="navTasks" class="nav-item active" onclick="switchTab('tasks')">🏠 টাস্ক (Tasks)</div>
+    <div id="navWithdraw" class="nav-item" onclick="switchTab('withdraw')">💳 উইথড্র (Withdraw)</div>
+  </div>
+
+  <script>
+    const ADSTERRA_SMARTLINK = "https://asiafilm.org/4/717c4742e32f529d2fa8aeb41976f330";
+    const ADMIN_EMAIL = "nexim0017@gmail.com";
+    const WHATSAPP_LINK = "https://chat.whatsapp.com/HM8VLaYerk8666wfMNkfuj?s=cl&p=a&iam=2";
+
+    const REWARD_PER_AD = 0.04;
+    const MAX_DAILY_TASKS = 400;
+
+    let appData = JSON.parse(localStorage.getItem('theNetworkDataV2')) || {
+      userId: 'NET-' + Math.floor(100000 + Math.random() * 900000),
+      coins: 0,
+      tasksDone: 0,
+      lastDate: new Date().toDateString(),
+      cooldownUntil: 0
+    };
+
+    if (appData.lastDate !== new Date().toDateString()) {
+      appData.tasksDone = 0;
+      appData.cooldownUntil = 0;
+      appData.lastDate = new Date().toDateString();
+      saveData();
+    }
+
+    function saveData() {
+      localStorage.setItem('theNetworkDataV2', JSON.stringify(appData));
+      updateUI();
+    }
+
+    function updateUI() {
+      document.getElementById('coinBalance').innerText = appData.coins.toFixed(2);
+      const usd = appData.coins / 120;
+      document.getElementById('usdBalance').innerText = usd.toFixed(2);
+      document.getElementById('bdtBalance').innerText = Math.floor(appData.coins);
+      document.getElementById('tasksDone').innerText = appData.tasksDone;
+      document.getElementById('tasksLeft').innerText = MAX_DAILY_TASKS - appData.tasksDone;
+      document.getElementById('progressBar').style.width = ((appData.tasksDone / MAX_DAILY_TASKS) * 100) + '%';
+      document.getElementById('userIdDisplay').innerText = appData.userId;
+    }
+
+    let timerInterval = null;
+
+    function startAdTask() {
+      if (!navigator.onLine) {
+        alert("আপনার ইন্টারনেট সংযোগ বন্ধ আছে! অ্যাড দেখতে ডাটা বা ওয়াইফাই চালু করুন।");
+        return;
+      }
+      if (appData.tasksDone >= MAX_DAILY_TASKS) {
+        alert("আজকের ৪০০টি টাস্ক সম্পন্ন হয়েছে! আগামীকাল আবার কাজ করতে পারবেন।");
+        return;
+      }
+      if (appData.cooldownUntil && Date.now() < appData.cooldownUntil) {
+        const minsLeft = Math.ceil((appData.cooldownUntil - Date.now()) / 60000);
+        alert("১০০ টাস্ক সম্পন্ন হয়েছে! এখন ২ ঘণ্টা বিরতি চলছে। আর " + minsLeft + " মিনিট পর পরবর্তী ১০০ টাস্ক শুরু করতে পারবেন।");
+        return;
+      }
+
+      document.getElementById('adIframe').src = ADSTERRA_SMARTLINK;
+      document.getElementById('adModal').style.display = 'flex';
+      document.getElementById('claimBtn').style.display = 'none';
+
+      let timeLeft = 10;
+      const timerDisplay = document.getElementById('timerDisplay');
+      timerDisplay.style.display = 'block';
+      timerDisplay.innerText = "অপেক্ষা করুন: " + timeLeft + " সেকেন্ড";
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        if (timeLeft > 0) {
+          timerDisplay.innerText = "অপেক্ষা করুন: " + timeLeft + " সেকেন্ড";
+        } else {
+          clearInterval(timerInterval);
+          timerDisplay.style.display = 'none';
+          document.getElementById('claimBtn').style.display = 'block';
+        }
+      }, 1000);
+    }
+
+    function closeAdModal() {
+      clearInterval(timerInterval);
+      document.getElementById('adIframe').src = "about:blank";
+      document.getElementById('adModal').style.display = 'none';
+    }
+
+    function claimReward() {
+      closeAdModal();
+      appData.coins = parseFloat((appData.coins + REWARD_PER_AD).toFixed(2));
+      appData.tasksDone += 1;
+
+      if (appData.tasksDone === 100 || appData.tasksDone === 200 || appData.tasksDone === 300) {
+        appData.cooldownUntil = Date.now() + (2 * 60 * 60 * 1000);
+        alert("অভিনন্দন! ১০০টি টাস্ক সম্পন্ন হয়েছে। পরবর্তী ১০০টি টাস্ক ঠিক ২ ঘণ্টা পর আনলক হবে।");
+      }
+      saveData();
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tasksSection').classList.remove('active');
+      document.getElementById('withdrawSection').classList.remove('active');
+      document.getElementById('navTasks').classList.remove('active');
+      document.getElementById('navWithdraw').classList.remove('active');
+
+      if (tab === 'tasks') {
+        document.getElementById('tasksSection').classList.add('active');
+        document.getElementById('navTasks').classList.add('active');
+      } else {
+        document.getElementById('withdrawSection').classList.add('active');
+        document.getElementById('navWithdraw').classList.add('active');
+      }
+    }
+
+    function copyUserId() {
+      navigator.clipboard.writeText(appData.userId);
+      alert("User ID কপি হয়েছে: " + appData.userId);
+    }
+
+    function openWhatsApp() {
+      window.open(WHATSAPP_LINK, '_blank');
+    }
+
+    async function submitWithdraw() {
+      const todayDate = new Date().getDate();
+      if (todayDate !== 5 && todayDate !== 20) {
+        alert("দুঃখিত! শুধুমাত্র প্রতি মাসের ৫ তারিখ এবং ২০ তারিখ উইথড্র রিকোয়েস্ট পাঠানো যাবে।");
+        return;
+      }
+
+      const method = document.getElementById('payMethod').value;
+      const number = document.getElementById('payNumber').value.trim();
+      const amount = parseFloat(document.getElementById('withdrawAmount').value);
+
+      if (!number || number.length < 11) {
+        alert("সঠিক ১১ ডিজিটের মোবাইল নাম্বার দিন!");
+        return;
+      }
+      if (isNaN(amount) || amount < 120) {
+        alert("সর্বনিম্ন ১২০ কয়েন উইথড্র করতে পারবেন!");
+        return;
+      }
+      if (amount > appData.coins) {
+        alert("আপনার অ্যাকাউন্টে পর্যাপ্ত কয়েন নেই!");
+        return;
+      }
+
+      let userIP = "Unknown";
+      try {
+        const res = await fetch("https://" + "api.ipify.org" + "?format=json");
+        const data = await res.json();
+        userIP = data.ip;
+      } catch (e) {}
+
+      appData.coins = parseFloat((appData.coins - amount).toFixed(2));
+      saveData();
+
+      const subject = encodeURIComponent(`Withdraw Request - ${appData.userId} (${amount} Coins)`);
+      const body = encodeURIComponent(
+        `User ID: ${appData.userId}\nPayment Method: ${method}\nAccount Number: ${number}\nCoins: ${amount} (৳${Math.floor(amount)})\nUser IP: ${userIP}\nDate: ${new Date().toLocaleString()}`
+      );
+      window.location.href = `mailto:${ADMIN_EMAIL}?subject=${subject}&body=${body}`;
+    }
+
+    updateUI();
+  </script>
+</body>
+</html>
