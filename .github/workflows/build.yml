@@ -27,15 +27,26 @@ jobs:
           mkdir -p www
           cp index.html www/
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "The Network" "com.thenetwork.earning" --web-dir www
           npx cap add android
 
-      - name: Generate App Icon from icon.png
+      - name: Set App Icon from icon.png
         run: |
-          mkdir -p assets
-          cp icon.png assets/icon.png
-          npx capacitor-assets generate --android
+          pip install pillow
+          python3 -c '
+          from PIL import Image
+          import os
+          img = Image.open("icon.png").convert("RGBA")
+          sizes = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
+          for folder, size in sizes.items():
+              path = f"android/app/src/main/res/mipmap-{folder}"
+              os.makedirs(path, exist_ok=True)
+              resized = img.resize((size, size), Image.LANCZOS)
+              resized.save(f"{path}/ic_launcher.png")
+              resized.save(f"{path}/ic_launcher_round.png")
+              resized.save(f"{path}/ic_launcher_foreground.png")
+          '
 
       - name: Build Debug APK
         run: |
