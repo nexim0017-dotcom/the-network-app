@@ -33,7 +33,7 @@ jobs:
             const fs = require("fs");
             const cfg = JSON.parse(fs.readFileSync("capacitor.config.json"));
             cfg.backgroundColor = "#07101f";
-            cfg.plugins = { SplashScreen: { launchShowDuration: 800, backgroundColor: "#07101f", androidScaleType: "CENTER_INSIDE", showSpinner: false } };
+            cfg.plugins = { SplashScreen: { launchShowDuration: 800, backgroundColor: "#07101f", androidScaleType: "CENTER_CROP", showSpinner: false } };
             fs.writeFileSync("capacitor.config.json", JSON.stringify(cfg, null, 2));
           '
           npx cap add android
@@ -41,7 +41,7 @@ jobs:
           sed -i 's/#000000/#07101f/gI' android/app/src/main/res/values/styles.xml || true
           sed -i 's/#0f172a/#07101f/gI' android/app/src/main/res/values/styles.xml || true
 
-      - name: Set Home Icon and Large Centered Splash Logo
+      - name: Set Home Icon and Ratio-Matched Splash Logo
         run: |
           pip install pillow
           python3 -c '
@@ -65,9 +65,17 @@ jobs:
               for file in files:
                   if file == "splash.png":
                       full_path = os.path.join(root, file)
-                      new_sp = Image.new("RGBA", (1080, 1080), bg_color)
+                      with Image.open(full_path) as sp:
+                          w, h = sp.size
+                      if h > w:
+                          cw, ch = 1080, 2400
+                      elif w > h:
+                          cw, ch = 2400, 1080
+                      else:
+                          cw, ch = 1080, 2400
+                      new_sp = Image.new("RGBA", (cw, ch), bg_color)
                       resized_logo = orig.resize((460, 460), Image.LANCZOS)
-                      new_sp.paste(resized_logo, (310, 310), resized_logo)
+                      new_sp.paste(resized_logo, ((cw - 460) // 2, (ch - 460) // 2), resized_logo)
                       new_sp.save(full_path)
           '
 
