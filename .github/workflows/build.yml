@@ -30,6 +30,8 @@ jobs:
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "The Network" "com.thenetwork.earning" --web-dir www
           npx cap add android
+          sed -i 's/#FFFFFF/#0f172a/gI' android/app/src/main/res/values/styles.xml || true
+          sed -i 's/Theme.SplashScreen/Theme.AppCompat.NoActionBar/g' android/app/src/main/res/values/styles.xml || true
 
       - name: Set Perfect App Icon and Dark Splash Screen
         run: |
@@ -54,12 +56,9 @@ jobs:
               for file in files:
                   if file == "splash.png":
                       full_path = os.path.join(root, file)
-                      with Image.open(full_path) as sp:
-                          w, h = sp.size
-                      new_sp = Image.new("RGBA", (w, h), (15, 23, 42, 255))
-                      logo_size = int(min(w, h) * 0.30)
-                      resized_logo = orig.resize((logo_size, logo_size), Image.LANCZOS)
-                      new_sp.paste(resized_logo, ((w - logo_size) // 2, (h - logo_size) // 2), resized_logo)
+                      new_sp = Image.new("RGBA", (1080, 1080), (15, 23, 42, 255))
+                      resized_logo = orig.resize((360, 360), Image.LANCZOS)
+                      new_sp.paste(resized_logo, (360, 360), resized_logo)
                       new_sp.save(full_path)
           '
 
