@@ -36,16 +36,11 @@
     label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 6px; margin-top: 12px; }
     select, input { width: 100%; padding: 12px; background: #07101f; border: 1px solid #334155; border-radius: 8px; color: #fff; font-size: 14px; }
     
-    /* In-App Ad Modal */
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92); z-index: 100; flex-direction: column; padding: 10px; }
-    .modal-header { background: #111c33; padding: 10px 14px; border-radius: 10px 10px 0 0; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
-    .modal-header span { font-size: 13px; color: #fbbf24; font-weight: 700; }
-    .close-ad { background: #ef4444; color: #fff; border: none; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .ad-frame-box { flex: 1; background: #ffffff; width: 100%; position: relative; overflow: hidden; }
-    .ad-frame-box iframe { width: 100%; height: 100%; border: none; }
-    .modal-footer { background: #111c33; padding: 12px; border-radius: 0 0 10px 10px; text-align: center; border-top: 1px solid #334155; }
-    .timer-text { font-size: 18px; font-weight: 800; color: #38bdf8; }
-    #claimBtn { display: none; margin-top: 6px; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(7, 16, 31, 0.95); z-index: 100; justify-content: center; align-items: center; padding: 20px; }
+    .modal-box { background: #111c33; border: 1px solid #334155; border-radius: 16px; padding: 22px; width: 100%; max-width: 380px; text-align: center; }
+    .modal-box h3 { font-size: 18px; color: #fbbf24; margin-bottom: 8px; }
+    .modal-box p { font-size: 13px; color: #cbd5e1; margin-bottom: 16px; line-height: 1.5; }
+    .status-msg { font-size: 15px; font-weight: 700; color: #38bdf8; margin-bottom: 15px; }
   </style>
 </head>
 <body>
@@ -56,7 +51,6 @@
   </div>
 
   <div class="container">
-    <!-- Balance Card -->
     <div class="balance-card">
       <div class="label">মোট ব্যালেন্স (Total Balance)</div>
       <div class="amount"><span id="coinBalance">0.00</span> <span style="font-size:18px;">Coins</span></div>
@@ -64,7 +58,6 @@
       <div class="rate-info">রেট: ১২০ কয়েন = $১.০০ (১২০ টাকা)</div>
     </div>
 
-    <!-- Tasks Section -->
     <div id="tasksSection" class="section active">
       <div class="card">
         <h2>আজকের টাস্ক (Daily Ad Tasks)</h2>
@@ -93,7 +86,6 @@
       </div>
     </div>
 
-    <!-- Withdraw Section -->
     <div id="withdrawSection" class="section">
       <div class="card">
         <h2>টাকা উত্তোলন (Withdraw)</h2>
@@ -117,36 +109,31 @@
     </div>
   </div>
 
-  <!-- In-App Ad Modal -->
   <div id="adModal" class="modal">
-    <div class="modal-header">
-      <span>বিজ্ঞাপন লোড হচ্ছে... ভেতরে ১টি ক্লিক করুন</span>
-      <button class="close-ad" onclick="closeAdModal()">✕ বন্ধ</button>
-    </div>
-    <div class="ad-frame-box">
-      <iframe id="adIframe" src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
-    </div>
-    <div class="modal-footer">
-      <div id="timerDisplay" class="timer-text">অপেক্ষা করুন: 10 সেকেন্ড</div>
-      <button id="claimBtn" class="btn btn-green" onclick="claimReward()">✔ কয়েন সংগ্রহ করুন (+0.04)</button>
+    <div class="modal-box">
+      <h3>বিজ্ঞাপন চালু হয়েছে</h3>
+      <p>বিজ্ঞাপনের পেজটি লোড হওয়ার পর ভেতরে <b>১টি ক্লিক</b> করুন এবং কমপক্ষে <b>১০ সেকেন্ড</b> অপেক্ষা করে ব্যাক (✕) বাটনে চাপ দিয়ে ফিরে আসুন।</p>
+      <div id="statusMsg" class="status-msg">বিজ্ঞাপন দেখা হচ্ছে...</div>
+      <button id="claimBtn" class="btn btn-green" style="display:none; margin-bottom:10px;" onclick="claimReward()">✔ কয়েন সংগ্রহ করুন (+0.04)</button>
+      <button id="retryBtn" class="btn btn-primary" style="display:none; margin-bottom:10px;" onclick="reopenAd()">আবার বিজ্ঞাপন খুলুন</button>
+      <button class="copy-btn" style="padding:8px 16px;" onclick="closeAdModal()">বাতিল করুন</button>
     </div>
   </div>
 
-  <!-- Bottom Navigation -->
   <div class="bottom-nav">
     <div id="navTasks" class="nav-item active" onclick="switchTab('tasks')">🏠 টাস্ক (Tasks)</div>
     <div id="navWithdraw" class="nav-item" onclick="switchTab('withdraw')">💳 উইথড্র (Withdraw)</div>
   </div>
 
   <script>
-    const ADSTERRA_SMARTLINK = "https://asiafilm.org/4/717c4742e32f529d2fa8aeb41976f330";
+    const ADSTERRA_SMARTLINK = "https://" + "asiafilm.org/4/717c4742e32f529d2fa8aeb41976f330";
     const ADMIN_EMAIL = "nexim0017@gmail.com";
-    const WHATSAPP_LINK = "https://chat.whatsapp.com/HM8VLaYerk8666wfMNkfuj?s=cl&p=a&iam=2";
+    const WHATSAPP_LINK = "https://" + "whatsapp.com";
 
     const REWARD_PER_AD = 0.04;
     const MAX_DAILY_TASKS = 400;
 
-    let appData = JSON.parse(localStorage.getItem('theNetworkDataV2')) || {
+    let appData = JSON.parse(localStorage.getItem('theNetworkDataV3')) || {
       userId: 'NET-' + Math.floor(100000 + Math.random() * 900000),
       coins: 0,
       tasksDone: 0,
@@ -162,7 +149,7 @@
     }
 
     function saveData() {
-      localStorage.setItem('theNetworkDataV2', JSON.stringify(appData));
+      localStorage.setItem('theNetworkDataV3', JSON.stringify(appData));
       updateUI();
     }
 
@@ -177,7 +164,57 @@
       document.getElementById('userIdDisplay').innerText = appData.userId;
     }
 
-    let timerInterval = null;
+    let adOpenedAt = 0;
+    let isWatchingAd = false;
+
+    async function launchInAppAd() {
+      adOpenedAt = Date.now();
+      isWatchingAd = true;
+      document.getElementById('statusMsg').style.color = "#38bdf8";
+      document.getElementById('statusMsg').innerText = "বিজ্ঞাপন দেখা হচ্ছে... (১০ সেকেন্ড অপেক্ষা করুন)";
+      document.getElementById('claimBtn').style.display = 'none';
+      document.getElementById('retryBtn').style.display = 'none';
+
+      try {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser) {
+          await window.Capacitor.Plugins.Browser.open({ url: ADSTERRA_SMARTLINK, toolbarColor: '#07101f' });
+        } else {
+          window.open(ADSTERRA_SMARTLINK, '_blank');
+        }
+      } catch (e) {
+        window.open(ADSTERRA_SMARTLINK, '_blank');
+      }
+    }
+
+    function checkAdReturn() {
+      if (!isWatchingAd || adOpenedAt === 0) return;
+      const elapsedSeconds = Math.floor((Date.now() - adOpenedAt) / 1000);
+      if (elapsedSeconds >= 10) {
+        isWatchingAd = false;
+        document.getElementById('statusMsg').style.color = "#22c55e";
+        document.getElementById('statusMsg').innerText = "✔ অভিনন্দন! ১০ সেকেন্ড পূর্ণ হয়েছে।";
+        document.getElementById('claimBtn').style.display = 'block';
+        document.getElementById('retryBtn').style.display = 'none';
+      } else {
+        isWatchingAd = false;
+        document.getElementById('statusMsg').style.color = "#ef4444";
+        document.getElementById('statusMsg').innerText = "⚠ আপনি মাত্র " + elapsedSeconds + " সেকেন্ড পর ফিরে এসেছেন! কয়েন পেতে পুরো ১০ সেকেন্ড অপেক্ষা করুন।";
+        document.getElementById('claimBtn').style.display = 'none';
+        document.getElementById('retryBtn').style.display = 'block';
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        checkAdReturn();
+      }
+    });
+
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser) {
+      window.Capacitor.Plugins.Browser.addListener('browserFinished', () => {
+        checkAdReturn();
+      });
+    }
 
     function startAdTask() {
       if (!navigator.onLine) {
@@ -194,31 +231,17 @@
         return;
       }
 
-      document.getElementById('adIframe').src = ADSTERRA_SMARTLINK;
       document.getElementById('adModal').style.display = 'flex';
-      document.getElementById('claimBtn').style.display = 'none';
+      launchInAppAd();
+    }
 
-      let timeLeft = 10;
-      const timerDisplay = document.getElementById('timerDisplay');
-      timerDisplay.style.display = 'block';
-      timerDisplay.innerText = "অপেক্ষা করুন: " + timeLeft + " সেকেন্ড";
-
-      clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        timeLeft--;
-        if (timeLeft > 0) {
-          timerDisplay.innerText = "অপেক্ষা করুন: " + timeLeft + " সেকেন্ড";
-        } else {
-          clearInterval(timerInterval);
-          timerDisplay.style.display = 'none';
-          document.getElementById('claimBtn').style.display = 'block';
-        }
-      }, 1000);
+    function reopenAd() {
+      launchInAppAd();
     }
 
     function closeAdModal() {
-      clearInterval(timerInterval);
-      document.getElementById('adIframe').src = "about:blank";
+      isWatchingAd = false;
+      adOpenedAt = 0;
       document.getElementById('adModal').style.display = 'none';
     }
 
